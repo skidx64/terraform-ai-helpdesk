@@ -9,7 +9,10 @@ exec > /var/log/install_postgres.log 2>&1
 echo "[postgres] Starting install at $(date)"
 
 # ── Wait for apt lock ──────────────────────────────────────────────────────
-while flock -n /var/lib/dpkg/lock-frontend true 2>/dev/null; do sleep 2; done || true
+while lsof /var/lib/dpkg/lock-frontend >/dev/null 2>&1; do
+  echo "[postgres] Waiting for apt lock..."
+  sleep 5
+done
 
 # ── System deps ────────────────────────────────────────────────────────────
 apt-get update -y

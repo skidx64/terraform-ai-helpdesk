@@ -6,6 +6,12 @@ exec > /var/log/install_mistral.log 2>&1
 
 echo "[inference] Starting Ollama + Mistral install at $(date)"
 
+# ── Wait for apt lock ──────────────────────────────────────────────────────
+while lsof /var/lib/dpkg/lock-frontend >/dev/null 2>&1; do
+  echo "[inference] Waiting for apt lock..."
+  sleep 5
+done
+
 # ── System deps ────────────────────────────────────────────────────────────
 apt-get update -y
 apt-get install -y curl
