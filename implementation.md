@@ -188,22 +188,32 @@ terraform-ai-helpdesk/
 
 ## Implementation Phases
 
-### Phase 1 – Local Validation
+### Phase 1 – Local Validation ✅ Complete
 
-- [ ] Run Mistral 7B locally via Ollama (`ollama run mistral`)
-- [ ] Build FastAPI app with `/ask` endpoint; wire to Ollama API
-- [ ] Set up PostgreSQL and MongoDB locally via Docker Compose
-- [ ] Confirm full request flow end-to-end
+- [x] Run Mistral 7B locally via Ollama (`ollama run mistral`)
+- [x] Build FastAPI app with `/ask` endpoint; wire to Ollama API
+- [x] Set up PostgreSQL and MongoDB locally via Docker Compose
+- [x] Confirm full request flow end-to-end
 
-### Phase 2 – AWS Baseline (Micro Instances)
+### Phase 2 – AWS Baseline (Micro Instances) 🔄 In Progress
 
-- [ ] Write Terraform for VPC, subnets, security groups
-- [ ] Provision EC2 instances (app, inference, postgres, MongoDB)
-- [ ] Deploy FastAPI via systemd or Docker on app EC2
-- [ ] Install Ollama + Mistral on inference EC2
-- [ ] Initialize PostgreSQL schema; seed test user
-- [ ] Initialize MongoDB keyspace and table
-- [ ] Smoke test full request flow on AWS
+**Done:**
+- [x] Write Terraform for VPC, subnets, security groups (5 modules, 18 .tf files)
+- [x] Provision EC2 instances (app, inference, postgres, mongodb) — `terraform apply` succeeded
+- [x] Deploy FastAPI via systemd on app EC2 — service active, `/health` responding
+
+**Bugs fixed during deployment:**
+- Inverted apt lock wait logic in `install_app.sh.tpl` (caused infinite hang on boot)
+- Added `deadsnakes` PPA — Ubuntu 22.04 default repos do not include Python 3.12
+- Added `AmbientCapabilities=CAP_NET_BIND_SERVICE` — non-root systemd service cannot bind port 80 without it
+- Fixed instance types: `t3.medium` is not free-tier eligible; set app/postgres → `t3.micro`, mongodb → `t3.small`, inference → `m7i-flex.large` (8 GB RAM required for Mistral 7B)
+
+**Still to do:**
+- [ ] Deploy full Phase 1 app code to EC2 — currently running scaffold (`/health` only); need to scp `main.py`, `auth.py`, `database.py` or set `app_repo_url` in `terraform.tfvars`
+- [ ] Verify Ollama + Mistral loaded on inference EC2 (`curl http://<inference_ip>:11434/api/tags`)
+- [ ] Initialize PostgreSQL schema and seed test user
+- [ ] Initialize MongoDB database
+- [ ] Smoke test full request flow: register → login → `/ask` → verify response
 
 ### Phase 3 – Hardening
 
